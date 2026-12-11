@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrone — Ubuntu 离线语音输入法</title>
+  <meta name="description" content="Wrone 是 Ubuntu 26.04 的离线 IBus 原生语音输入法：流式中英识别、可选本地润色、本地朗读。无云端、无账号、无遥测。">
+  <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/">
+  <link rel="alternate" hreflang="en" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/">
+  <link rel="alternate" hreflang="zh-CN" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wrone">
+  <meta property="og:title" content="Wrone — Ubuntu 离线语音输入法">
+  <meta property="og:description" content="IBus 原生听写，流式中英识别，可选本地润色与本地朗读。所有数据都留在你的机器上。">
+  <meta property="og:url" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/">
+  <meta property="og:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Wrone — Ubuntu 离线语音输入法。IBus 原生，中英双语，无云端。">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Wrone — Ubuntu 离线语音输入法">
+  <meta name="twitter:description" content="IBus 原生听写，流式中英识别，可选本地润色与本地朗读。所有数据都留在你的机器上。">
+  <meta name="twitter:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Wrone",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Ubuntu 26.04 LTS",
+    "softwareVersion": "1.0.1",
+    "inLanguage": "zh-CN",
+    "description": "Ubuntu 的离线 IBus 原生语音输入法：流式中英识别、可选本地润色、本地朗读。",
+    "url": "https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/",
+    "downloadUrl": "https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1",
+    "isAccessibleForFree": true,
+    "license": "https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/LICENSE-APACHE"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.7-1.4-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M7 14h10"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 12 4 4L19 6"/>
+    </symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 7 5 5-5 5M12 17h7"/>
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="../" aria-label="Wrone 首页">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="currentColor" opacity=".12"/>
+          <g fill="currentColor">
+            <rect x="9" y="26" width="4" height="12" rx="2"/>
+            <rect x="16" y="20" width="4" height="24" rx="2"/>
+            <rect x="23" y="14" width="4" height="36" rx="2"/>
+            <rect x="30" y="10" width="4" height="44" rx="2"/>
+            <rect x="37" y="14" width="4" height="36" rx="2"/>
+            <rect x="44" y="20" width="4" height="24" rx="2"/>
+            <rect x="51" y="26" width="4" height="12" rx="2"/>
+          </g>
+        </svg>
+        Wrone
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#why">为什么</a>
+        <a href="#install">安装</a>
+        <a href="#privacy">隐私</a>
+        <a href="#limits">限制</a>
+      </nav>
+      <a class="lang-switch" href="../" hreflang="en" lang="en">English</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        下载 <span class="btn-version">v1.0.1</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow"><span class="dot"></span> 开源 · Ubuntu 26.04 LTS</p>
+          <h1>你说话，它输入。<br><span class="accent">数据不离开本机。</span></h1>
+          <p class="hero-lead">
+            Wrone 是 Ubuntu 上的 <strong>IBus 原生语音输入法</strong>：流式中英识别、
+            可选本地润色、本地语音输出，全部在本机完成。无云端、无账号、无遥测。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              下载 v1.0.1
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/bilidoger-nicetomeetyou/wrone">
+              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+              在 GitHub 查看
+            </a>
+          </div>
+          <ul class="hero-meta">
+            <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg> 已签名 .deb</li>
+            <li>12 MB 安装包</li>
+            <li>模型约 0.8 GB 起</li>
+            <li>MIT OR Apache-2.0</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="dictation" aria-hidden="true">
+            <div class="dictation-top">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="dictation-title">Notes — 聚焦输入框</span>
+            </div>
+            <div class="dictation-body">
+              <span class="dictation-state"><span class="pulse"></span> 正在听</span>
+              <p class="dictation-text">今天的离线构建，可以发布了。<span class="caret"></span></p>
+              <div class="wave">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="dictation-meta">
+                <span>IBus 直接提交</span>
+                <span>中英混合</span>
+                <span>端侧运行</span>
+              </div>
+            </div>
+          </div>
+          <p class="illustration-note">示意图：聚焦输入框后自动听写，经 IBus 提交。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust" aria-label="关键特性">
+      <div class="wrap trust-grid">
+        <div class="trust-item">
+          <svg aria-hidden="true"><use href="#i-shield"/></svg>
+          <div><strong>端侧优先</strong><span>音频、文本与提示词留在本机。</span></div>
+        </div>
+        <div class="trust-item">
+          <svg aria-hidden="true"><use href="#i-keyboard"/></svg>
+          <div><strong>IBus 原生</strong><span>像键盘一样直接写入焦点输入框。</span></div>
+        </div>
+        <div class="trust-item">
+          <svg aria-hidden="true"><use href="#i-globe"/></svg>
+          <div><strong>中英双语</strong><span>无需切换模式，随口混说。</span></div>
+        </div>
+        <div class="trust-item">
+          <svg aria-hidden="true"><use href="#i-code"/></svg>
+          <div><strong>开源</strong><span>MIT OR Apache-2.0，公开开发。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">为什么是 Wrone</p>
+          <h2>像输入法一样工作的听写。</h2>
+          <p class="section-lead">
+            多数听写工具把文字粘贴到当前窗口；Wrone 是 IBus 引擎，文字和键盘
+            走同一条提交路径。
+          </p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon"><svg aria-hidden="true"><use href="#i-terminal"/></svg></div>
+            <h3>不绕剪贴板</h3>
+            <p>Wrone 通过 IBus 直接提交。不粘贴剪贴板，不创建 uinput 设备，不模拟按键。</p>
+          </article>
+          <article class="card">
+            <div class="card-icon"><svg aria-hidden="true"><use href="#i-globe"/></svg></div>
+            <h3>中英不必切模式</h3>
+            <p>流式识别支持中文、英文和中英混说。你怎么说，它就怎么输入。</p>
+          </article>
+          <article class="card">
+            <div class="card-icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+            <h3>本地是架构，不是开关</h3>
+            <p>识别、可选润色和语音输出都在本机运行。没有需要你手动关闭的云端回退。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">安装</p>
+          <h2>三步，无需 sudo。</h2>
+          <p class="section-lead">
+            安装器把 Wrone 放进 <code>~/.local</code>，升级时保留配置。
+            用户级安装脚本在 tag 源码里，签名包在 Release 里。
+          </p>
+        </div>
+
+        <div class="install-grid">
+          <div>
+            <ol class="steps">
+              <li>
+                <h3>下载 tag 源码与签名包</h3>
+                <p>都来自 v1.0.1 发布线。校验是可选的，完整步骤见下方。</p>
+              </li>
+              <li>
+                <h3>安装到当前用户目录</h3>
+                <p><code>install-user.sh</code> 解开 .deb 并接好用户服务，不写入系统目录。</p>
+              </li>
+              <li>
+                <h3>下载模型并添加输入源</h3>
+                <p><code>wrone doctor</code> 会列出需要的模型；然后在 GNOME 设置 → 键盘 → 输入源中添加 Wrone。</p>
+              </li>
+            </ol>
+
+            <div class="req-row" aria-label="系统要求">
+              <span class="pill"><svg aria-hidden="true"><use href="#i-check"/></svg> Ubuntu 26.04 LTS</span>
+              <span class="pill"><svg aria-hidden="true"><use href="#i-check"/></svg> GNOME 50 Wayland</span>
+              <span class="pill"><svg aria-hidden="true"><use href="#i-check"/></svg> IBus 1.5.34+</span>
+              <span class="pill"><svg aria-hidden="true"><use href="#i-check"/></svg> x86_64</span>
+            </div>
+
+            <details class="details">
+              <summary>安装前校验发布物</summary>
+              <div class="details-body">
+                <p>导入公开的项目密钥，核对指纹，再校验 SHA-256 与分离签名。</p>
+                <pre><code><span class="c"># 导入 Release 密钥并核对固定指纹</span>
+BASE=https://github.com/bilidoger-nicetomeetyou/wrone
+TAG=v1.0.1
+
+curl -L -O $BASE/releases/download/$TAG/wrone-release-key.asc
+gpg --import wrone-release-key.asc
+gpg --fingerprint 7B4E482A8080B7C3D31512BB74B5BC393D9F1B04
+
+<span class="c"># 先校验 SHA256SUMS 本身</span>
+curl -L -O $BASE/releases/download/$TAG/SHA256SUMS
+curl -L -O $BASE/releases/download/$TAG/SHA256SUMS.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS
+
+<span class="c"># 再校验已下载的制品</span>
+sha256sum -c SHA256SUMS --ignore-missing</code></pre>
+                <p>Release 还附带 SBOM、provenance 与发布清单。签名密钥是项目自己的 GA 信任锚，不是 HSM，也不是第三方 CA。</p>
+              </div>
+            </details>
+
+            <details class="details">
+              <summary>安装后：第一次听写</summary>
+              <div class="details-body">
+                <p>启动用户服务，在 GNOME 设置中添加 <strong>Wrone</strong> 输入源。选中它，聚焦任意可编辑输入框，直接说话。停顿后提交；按 <code>Esc</code> 取消。</p>
+                <pre><code>systemctl --user start wrone-daemon.service wrone-tray.service
+~/.local/bin/wrone doctor
+ibus engine wrone   <span class="c"># 可选：从终端切换</span></code></pre>
+                <p>密码、PIN 与终端输入上下文默认不自动录音；该判定依赖应用上报输入用途。</p>
+              </div>
+            </details>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span>bash — 安装</span>
+            </div>
+            <pre><code><span class="c"># 1) 下载 tag 源码与签名包</span>
+TAG=v1.0.1
+VER=1.0.1
+BASE=https://github.com/bilidoger-nicetomeetyou/wrone
+
+curl -L -o wrone-$VER.tar.gz $BASE/archive/refs/tags/$TAG.tar.gz
+tar -xzf wrone-$VER.tar.gz
+<span class="k">cd</span> wrone-$VER
+curl -L -O $BASE/releases/download/$TAG/wrone_${VER}_amd64.deb
+
+<span class="c"># 2) 安装到当前用户（无需 sudo）</span>
+bash scripts/install-user.sh --from-deb wrone_${VER}_amd64.deb
+
+<span class="c"># 3) 让 doctor 告诉你缺哪些模型</span>
+~/.local/bin/wrone doctor
+
+<span class="c"># 示例：流式 ASR + 二次识别 ASR + Kokoro TTS</span>
+~/.local/bin/wrone models download \
+  asr-streaming-zipformer-bilingual-zh-en
+~/.local/bin/wrone models download \
+  asr-sensevoice-small-int8
+~/.local/bin/wrone models download \
+  tts-kokoro-multi-lang-v1-1-fp32
+
+<span class="c"># 启动用户服务</span>
+systemctl --user start wrone-daemon.service wrone-tray.service</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">隐私</p>
+          <h2>你的声音不离开这台机器。</h2>
+          <p class="section-lead">
+            Wrone 从架构上就是离线优先，而不是云端产品再加一个隐私开关。
+            模型落盘后，听写不需要联网。
+          </p>
+        </div>
+        <div class="privacy-grid">
+          <div class="privacy-panel">
+            <h3>留在本机的内容</h3>
+            <ul class="check-list">
+              <li>音频采集与流式识别</li>
+              <li>最终转写与可选润色</li>
+              <li>语音输出与声音模型</li>
+              <li>设置、历史与日志</li>
+            </ul>
+            <p class="note">模型从 ModelScope 一次性下载，或从离线 bundle 导入；.deb 不包含模型文件。</p>
+          </div>
+          <div class="privacy-panel">
+            <h3>日志里有什么</h3>
+            <ul class="check-list">
+              <li>长度、耗时、状态变化与错误码</li>
+              <li>默认不记录音频、转写全文或提示词</li>
+              <li>默认 <code>log_transcripts = false</code></li>
+              <li>历史保留在本机且有上限</li>
+            </ul>
+            <p class="note"><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/PROJECT-000/03-security.md">阅读安全模型 <span aria-hidden="true">→</span></a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="limits">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">安装之前</p>
+          <h2>诚实的限制。</h2>
+          <p class="section-lead">
+            Wrone 1.0.1 是稳定版，但平台目标刻意收得很窄。这些是我们已知的限制，
+            下载前先写清楚。
+          </p>
+        </div>
+        <dl class="limits">
+          <div class="limit">
+            <dt>Ubuntu 26.04 LTS</dt>
+            <dd>面向 GNOME 50 Wayland 与 IBus 1.5.34+ 构建。其他发行版和桌面暂不支持。</dd>
+          </div>
+          <div class="limit">
+            <dt>模型单独下载</dt>
+            <dd>.deb 只有 12 MB；ASR + TTS 模型约 0.8 GB，可选的 Qwen3 0.6B 润色模型再加约 0.4 GB。</dd>
+          </div>
+          <div class="limit">
+            <dt>本地润色是可选的</dt>
+            <dd>需要 <code>llama-server</code> 可执行文件和 GGUF 模型；可在 <code>~/.config/wrone/config.toml</code> 中关闭。</dd>
+          </div>
+          <div class="limit">
+            <dt>IBus 存在残余竞态</dt>
+            <dd>提交前会核对焦点上下文，但 stock IBus 没有按上下文原子的提交接口。残余有界且已披露，不是零。</dd>
+          </div>
+          <div class="limit">
+            <dt>不能读取任意选区</dt>
+            <dd>托盘只朗读最近一次已提交的转写；读取任意选区尚未实现，也不使用剪贴板。</dd>
+          </div>
+          <div class="limit">
+            <dt>项目密钥，不是 CA</dt>
+            <dd>Release 使用项目 GA 密钥签名，指纹公开；它不是 HSM，也不是第三方公证。</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="open">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">开源</p>
+          <h2>公开构建。</h2>
+          <p class="section-lead">
+            Wrone 是独立项目。源码、发布说明和安全模型都公开；欢迎 issue 和 PR。
+          </p>
+        </div>
+        <div class="open-grid">
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone">
+            <strong>GitHub 仓库 <span aria-hidden="true">↗</span></strong>
+            <span>源码、issue 与讨论</span>
+          </a>
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
+            <strong>v1.0.1 发布 <span aria-hidden="true">↗</span></strong>
+            <span>签名 .deb、SBOM、provenance</span>
+          </a>
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/RELEASE-NOTES.md">
+            <strong>发布说明 <span aria-hidden="true">↗</span></strong>
+            <span>范围、限制与升级路径</span>
+          </a>
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/PROJECT-000/03-security.md">
+            <strong>安全模型 <span aria-hidden="true">↗</span></strong>
+            <span>威胁模型与隐私默认值</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="../" aria-label="Wrone 首页">
+            <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="15" fill="currentColor" opacity=".12"/>
+              <g fill="currentColor">
+                <rect x="9" y="26" width="4" height="12" rx="2"/>
+                <rect x="16" y="20" width="4" height="24" rx="2"/>
+                <rect x="23" y="14" width="4" height="36" rx="2"/>
+                <rect x="30" y="10" width="4" height="44" rx="2"/>
+                <rect x="37" y="14" width="4" height="36" rx="2"/>
+                <rect x="44" y="20" width="4" height="24" rx="2"/>
+                <rect x="51" y="26" width="4" height="12" rx="2"/>
+              </g>
+            </svg>
+            Wrone
+          </a>
+          <p>Ubuntu 离线语音输入法。独立开源项目，与 Canonical 无关。</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone">GitHub</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/releases">发布</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/README.md">文档</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/LICENSE-APACHE">许可证</a></li>
+          <li><a href="../" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p>Wrone 以 MIT OR Apache-2.0 许可发布。本页不设置 Cookie，不加载第三方脚本。</p>
+        <p>© 2026 Wrone contributors。</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

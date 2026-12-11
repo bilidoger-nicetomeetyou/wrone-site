@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrone — Offline voice input for Ubuntu</title>
+  <meta name="description" content="Wrone is an offline, IBus-native voice input method for Ubuntu 26.04. Streaming Chinese and English dictation, optional local rewriting, and local speech output. No cloud, no account, no telemetry.">
+  <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/">
+  <link rel="alternate" hreflang="en" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/">
+  <link rel="alternate" hreflang="zh-CN" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wrone">
+  <meta property="og:title" content="Wrone — Offline voice input for Ubuntu">
+  <meta property="og:description" content="IBus-native dictation with streaming Chinese and English recognition, optional local rewriting, and local speech output. Everything stays on your machine.">
+  <meta property="og:url" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/">
+  <meta property="og:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Wrone — offline voice input for Ubuntu. IBus-native, Chinese and English, no cloud.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Wrone — Offline voice input for Ubuntu">
+  <meta name="twitter:description" content="IBus-native dictation with streaming Chinese and English recognition, optional local rewriting, and local speech output. Everything stays on your machine.">
+  <meta name="twitter:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Wrone",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Ubuntu 26.04 LTS",
+    "softwareVersion": "1.0.1",
+    "description": "Offline, IBus-native voice input method for Ubuntu with streaming Chinese and English recognition, optional local rewriting, and local speech output.",
+    "url": "https://bilidoger-nicetomeetyou.github.io/wrone-site/",
+    "downloadUrl": "https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1",
+    "isAccessibleForFree": true,
+    "license": "https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/LICENSE-APACHE"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.7-1.4-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M7 14h10"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 12 4 4L19 6"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 17 17 7M9 7h8v8"/>
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+    </symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 7 5 5-5 5M12 17h7"/>
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="./" aria-label="Wrone home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="currentColor" opacity=".12"/>
+          <g fill="currentColor">
+            <rect x="9" y="26" width="4" height="12" rx="2"/>
+            <rect x="16" y="20" width="4" height="24" rx="2"/>
+            <rect x="23" y="14" width="4" height="36" rx="2"/>
+            <rect x="30" y="10" width="4" height="44" rx="2"/>
+            <rect x="37" y="14" width="4" height="36" rx="2"/>
+            <rect x="44" y="20" width="4" height="24" rx="2"/>
+            <rect x="51" y="26" width="4" height="12" rx="2"/>
+          </g>
+        </svg>
+        Wrone
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#why">Why Wrone</a>
+        <a href="#install">Install</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#limits">Limits</a>
+      </nav>
+      <a class="lang-switch" href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        Download <span class="btn-version">v1.0.1</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow"><span class="dot"></span> Open source · Ubuntu 26.04 LTS</p>
+          <h1>Speak. It types.<br><span class="accent">Nothing leaves your machine.</span></h1>
+          <p class="hero-lead">
+            Wrone is an <strong>IBus-native voice input method</strong> for Ubuntu.
+            Streaming Chinese and English recognition, optional local rewriting, and
+            local speech output — all on your machine. No cloud, no account, no telemetry.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              Download v1.0.1
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/bilidoger-nicetomeetyou/wrone">
+              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+              View on GitHub
+            </a>
+          </div>
+          <ul class="hero-meta">
+            <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg> Signed .deb</li>
+            <li>12 MB installer</li>
+            <li>Models from ~0.8 GB</li>
+            <li>MIT OR Apache-2.0</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="dictation" aria-hidden="true">
+            <div class="dictation-top">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="dictation-title">Notes — focused input</span>
+            </div>
+            <div class="dictation-body">
+              <span class="dictation-state"><span class="pulse"></span> Listening</span>
+              <p class="dictation-text">Let’s ship the offline build today.<span class="caret"></span></p>
+              <div class="wave">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="dictation-meta">
+                <span>IBus commit</span>
+                <span>Chinese + English</span>
+                <span>on-device</span>
+              </div>
+            </div>
+          </div>
+          <p class="illustration-note">Illustration: focus-triggered dictation through IBus.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust" aria-label="Key properties">
+      <div class="wrap trust-grid">
+        <div class="trust-item">
+          <svg aria-hidden="true"><use href="#i-shield"/></svg>
+          <div><strong>On-device by default</strong><span>Audio, text, and prompts stay local.</span></div>
+        </div>
+        <div class="trust-item">
+          <svg aria-hidden="true"><use href="#i-keyboard"/></svg>
+          <div><strong>IBus-native</strong><span>Commits into the focused field, like a keyboard.</span></div>
+        </div>
+        <div class="trust-item">
+          <svg aria-hidden="true"><use href="#i-globe"/></svg>
+          <div><strong>Chinese + English</strong><span>Code-switch without changing modes.</span></div>
+        </div>
+        <div class="trust-item">
+          <svg aria-hidden="true"><use href="#i-code"/></svg>
+          <div><strong>Open source</strong><span>MIT OR Apache-2.0. Built in public.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Why Wrone</p>
+          <h2>Dictation that behaves like an input method.</h2>
+          <p class="section-lead">
+            Most dictation tools paste text into whichever window has focus. Wrone is an
+            IBus engine, so text is committed through the same path as your keyboard.
+          </p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon"><svg aria-hidden="true"><use href="#i-terminal"/></svg></div>
+            <h3>No clipboard detour</h3>
+            <p>Wrone commits text through IBus directly. No clipboard paste, no uinput device, and no synthetic keystrokes.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon"><svg aria-hidden="true"><use href="#i-globe"/></svg></div>
+            <h3>Bilingual without modes</h3>
+            <p>Streaming recognition handles Chinese, English, and mixed sentences. Say it the way you would type it.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+            <h3>Local by architecture</h3>
+            <p>Recognition, optional rewriting, and speech output run on your machine. There is no cloud fallback to opt out of.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Install</p>
+          <h2>Three steps, no sudo.</h2>
+          <p class="section-lead">
+            The installer puts Wrone in <code>~/.local</code> and preserves your config
+            across upgrades. The tagged source provides the user-level installer; the
+            signed package is in the release.
+          </p>
+        </div>
+
+        <div class="install-grid">
+          <div>
+            <ol class="steps">
+              <li>
+                <h3>Get the tagged source and the signed package</h3>
+                <p>Download both from the v1.0.1 release line. Verification is optional but documented below.</p>
+              </li>
+              <li>
+                <h3>Install into your home directory</h3>
+                <p><code>install-user.sh</code> extracts the .deb and wires up the user services. It does not write to system directories.</p>
+              </li>
+              <li>
+                <h3>Fetch the models and add the input source</h3>
+                <p><code>wrone doctor</code> prints the profiles you need. Then add Wrone in GNOME Settings → Keyboard → Input Sources.</p>
+              </li>
+            </ol>
+
+            <div class="req-row" aria-label="Requirements">
+              <span class="pill"><svg aria-hidden="true"><use href="#i-check"/></svg> Ubuntu 26.04 LTS</span>
+              <span class="pill"><svg aria-hidden="true"><use href="#i-check"/></svg> GNOME 50 Wayland</span>
+              <span class="pill"><svg aria-hidden="true"><use href="#i-check"/></svg> IBus 1.5.34+</span>
+              <span class="pill"><svg aria-hidden="true"><use href="#i-check"/></svg> x86_64</span>
+            </div>
+
+            <details class="details">
+              <summary>Verify the release before installing</summary>
+              <div class="details-body">
+                <p>Import the published project key, check the fingerprint, then verify the checksums and detached signature.</p>
+                <pre><code><span class="c"># import the release key and check the pinned fingerprint</span>
+BASE=https://github.com/bilidoger-nicetomeetyou/wrone
+TAG=v1.0.1
+
+curl -L -O $BASE/releases/download/$TAG/wrone-release-key.asc
+gpg --import wrone-release-key.asc
+gpg --fingerprint 7B4E482A8080B7C3D31512BB74B5BC393D9F1B04
+
+<span class="c"># verify the checksums file itself</span>
+curl -L -O $BASE/releases/download/$TAG/SHA256SUMS
+curl -L -O $BASE/releases/download/$TAG/SHA256SUMS.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS
+
+<span class="c"># check the assets you downloaded</span>
+sha256sum -c SHA256SUMS --ignore-missing</code></pre>
+                <p>The release also ships an SBOM, provenance, and a release manifest. The signing key is the project’s GA trust anchor, not an HSM or a third-party CA.</p>
+              </div>
+            </details>
+
+            <details class="details">
+              <summary>After install: first dictation</summary>
+              <div class="details-body">
+                <p>Start the user services, then add <strong>Wrone</strong> as an IBus input source in GNOME Settings. Select it, focus any editable field, and speak. Pause to commit; press <code>Esc</code> to cancel.</p>
+                <pre><code>systemctl --user start wrone-daemon.service wrone-tray.service
+~/.local/bin/wrone doctor
+ibus engine wrone   <span class="c"># optional: switch from a terminal</span></code></pre>
+                <p>Password, PIN, and terminal input contexts are excluded by default. The exclusion depends on the application reporting its input purpose.</p>
+              </div>
+            </details>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span>bash — install</span>
+            </div>
+            <pre><code><span class="c"># 1) tagged source + signed package</span>
+TAG=v1.0.1
+VER=1.0.1
+BASE=https://github.com/bilidoger-nicetomeetyou/wrone
+
+curl -L -o wrone-$VER.tar.gz $BASE/archive/refs/tags/$TAG.tar.gz
+tar -xzf wrone-$VER.tar.gz
+<span class="k">cd</span> wrone-$VER
+curl -L -O $BASE/releases/download/$TAG/wrone_${VER}_amd64.deb
+
+<span class="c"># 2) install for the current user (no sudo)</span>
+bash scripts/install-user.sh --from-deb wrone_${VER}_amd64.deb
+
+<span class="c"># 3) ask doctor which models you need</span>
+~/.local/bin/wrone doctor
+
+<span class="c"># example: streaming ASR + second-pass ASR + Kokoro TTS</span>
+~/.local/bin/wrone models download \
+  asr-streaming-zipformer-bilingual-zh-en
+~/.local/bin/wrone models download \
+  asr-sensevoice-small-int8
+~/.local/bin/wrone models download \
+  tts-kokoro-multi-lang-v1-1-fp32
+
+<span class="c"># start the user services</span>
+systemctl --user start wrone-daemon.service wrone-tray.service</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Privacy</p>
+          <h2>Your voice never leaves the machine.</h2>
+          <p class="section-lead">
+            Wrone is offline-first, not cloud-first with a privacy setting. After the
+            models are on disk, dictation does not need a network connection.
+          </p>
+        </div>
+        <div class="privacy-grid">
+          <div class="privacy-panel">
+            <h3>What stays local</h3>
+            <ul class="check-list">
+              <li>Audio capture and streaming recognition</li>
+              <li>Final transcripts and optional rewriting</li>
+              <li>Speech output and voice models</li>
+              <li>Settings, history, and logs</li>
+            </ul>
+            <p class="note">Models are downloaded once from ModelScope or imported from an offline bundle. Model files are not bundled in the .deb.</p>
+          </div>
+          <div class="privacy-panel">
+            <h3>What the logs contain</h3>
+            <ul class="check-list">
+              <li>Lengths, timings, state changes, and error codes</li>
+              <li>No audio, transcript text, or prompts by default</li>
+              <li><code>log_transcripts = false</code> is the default</li>
+              <li>History retention is local and bounded</li>
+            </ul>
+            <p class="note"><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/PROJECT-000/03-security.md">Read the security model <span aria-hidden="true">→</span></a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="limits">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Before you install</p>
+          <h2>The honest limits.</h2>
+          <p class="section-lead">
+            Wrone 1.0.1 is a stable release with a deliberately narrow platform target.
+            These are the limits we know about, written down before you download.
+          </p>
+        </div>
+        <dl class="limits">
+          <div class="limit">
+            <dt>Ubuntu 26.04 LTS</dt>
+            <dd>Built for GNOME 50 Wayland and IBus 1.5.34+. Other distributions and desktops are not supported yet.</dd>
+          </div>
+          <div class="limit">
+            <dt>Models are separate</dt>
+            <dd>The .deb is 12 MB. ASR and TTS models add about 0.8 GB; the optional Qwen3 0.6B rewriter adds about 0.4 GB.</dd>
+          </div>
+          <div class="limit">
+            <dt>Local rewriting is optional</dt>
+            <dd>It needs a <code>llama-server</code> binary and a GGUF model. You can disable it in <code>~/.config/wrone/config.toml</code>.</dd>
+          </div>
+          <div class="limit">
+            <dt>IBus has a residual race</dt>
+            <dd>The engine checks the focused context before committing, but stock IBus has no atomic per-context commit. The residual is bounded and disclosed — not zero.</dd>
+          </div>
+          <div class="limit">
+            <dt>No arbitrary selection read-back</dt>
+            <dd>The tray reads the latest committed transcript. Reading an arbitrary selection is not implemented, and it does not use the clipboard.</dd>
+          </div>
+          <div class="limit">
+            <dt>Project key, not a CA</dt>
+            <dd>Releases are signed with the project’s GA key. The fingerprint is published; it is not an HSM or third-party notarization.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="open">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Open source</p>
+          <h2>Built in public.</h2>
+          <p class="section-lead">
+            Wrone is an independent project. Source, release notes, and the security
+            model are public; issues and pull requests are welcome.
+          </p>
+        </div>
+        <div class="open-grid">
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone">
+            <strong>GitHub repository <span aria-hidden="true">↗</span></strong>
+            <span>Source, issues, and discussions</span>
+          </a>
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
+            <strong>v1.0.1 release <span aria-hidden="true">↗</span></strong>
+            <span>Signed .deb, SBOM, provenance</span>
+          </a>
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/RELEASE-NOTES.md">
+            <strong>Release notes <span aria-hidden="true">↗</span></strong>
+            <span>Scope, limits, and upgrade path</span>
+          </a>
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/PROJECT-000/03-security.md">
+            <strong>Security model <span aria-hidden="true">↗</span></strong>
+            <span>Threat model and privacy defaults</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="./" aria-label="Wrone home">
+            <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="15" fill="currentColor" opacity=".12"/>
+              <g fill="currentColor">
+                <rect x="9" y="26" width="4" height="12" rx="2"/>
+                <rect x="16" y="20" width="4" height="24" rx="2"/>
+                <rect x="23" y="14" width="4" height="36" rx="2"/>
+                <rect x="30" y="10" width="4" height="44" rx="2"/>
+                <rect x="37" y="14" width="4" height="36" rx="2"/>
+                <rect x="44" y="20" width="4" height="24" rx="2"/>
+                <rect x="51" y="26" width="4" height="12" rx="2"/>
+              </g>
+            </svg>
+            Wrone
+          </a>
+          <p>Offline voice input for Ubuntu. Independent open-source project; not affiliated with Canonical.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone">GitHub</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/releases">Releases</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/README.md">Documentation</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/LICENSE-APACHE">License</a></li>
+          <li><a href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p>Wrone is licensed MIT OR Apache-2.0. This page sets no cookies and loads no third-party scripts.</p>
+        <p>© 2026 Wrone contributors.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

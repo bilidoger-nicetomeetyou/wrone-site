@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bilidoger-nicetomeetyou.github.io/wrone-site/sitemap.xml
