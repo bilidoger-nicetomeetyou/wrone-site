@@ -380,6 +380,38 @@ h1 .accent {
   margin-top: 30px;
 }
 
+.release-note {
+  max-width: 37rem;
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.release-note strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--panel-strong);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;

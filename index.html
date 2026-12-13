@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wrone — Offline voice input for Ubuntu</title>
-  <meta name="description" content="Wrone is an offline, IBus-native voice input method for Ubuntu 26.04. Streaming Chinese and English dictation, optional local rewriting, and local speech output. No cloud, no account, no telemetry.">
+  <meta name="description" content="Wrone is an offline, IBus-native voice input method for Ubuntu 26.04. Press Super+Alt+R for continuous Chinese and English dictation, with optional local rewriting and local speech output. No cloud, no account, no telemetry.">
   <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/">
@@ -17,7 +17,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Wrone">
   <meta property="og:title" content="Wrone — Offline voice input for Ubuntu">
-  <meta property="og:description" content="IBus-native dictation with streaming Chinese and English recognition, optional local rewriting, and local speech output. Everything stays on your machine.">
+  <meta property="og:description" content="Hotkey-driven continuous IBus dictation with streaming Chinese and English recognition, optional local rewriting, and local speech output. Everything stays on your machine.">
   <meta property="og:url" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/">
   <meta property="og:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
   <meta property="og:locale:alternate" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Wrone — Offline voice input for Ubuntu">
-  <meta name="twitter:description" content="IBus-native dictation with streaming Chinese and English recognition, optional local rewriting, and local speech output. Everything stays on your machine.">
+  <meta name="twitter:description" content="Hotkey-driven continuous IBus dictation with streaming Chinese and English recognition, optional local rewriting, and local speech output. Everything stays on your machine.">
   <meta name="twitter:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
 
   <script type="application/ld+json">
@@ -37,10 +37,10 @@
     "name": "Wrone",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Ubuntu 26.04 LTS",
-    "softwareVersion": "1.0.1",
-    "description": "Offline, IBus-native voice input method for Ubuntu with streaming Chinese and English recognition, optional local rewriting, and local speech output.",
+    "softwareVersion": "1.1.0",
+    "description": "Offline, IBus-native voice input method for Ubuntu with hotkey-driven continuous Chinese and English dictation, optional local rewriting, and local speech output.",
     "url": "https://bilidoger-nicetomeetyou.github.io/wrone-site/",
-    "downloadUrl": "https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1",
+    "downloadUrl": "https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.1.0",
     "isAccessibleForFree": true,
     "license": "https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/LICENSE-APACHE"
   }
@@ -106,9 +106,9 @@
         <a href="#limits">Limits</a>
       </nav>
       <a class="lang-switch" href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
+      <a class="btn btn-primary btn-sm" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.1.0">
         <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-        Download <span class="btn-version">v1.0.1</span>
+        Download <span class="btn-version">v1.1.0</span>
       </a>
     </div>
   </header>
@@ -121,19 +121,26 @@
           <h1>Speak. It types.<br><span class="accent">Nothing leaves your machine.</span></h1>
           <p class="hero-lead">
             Wrone is an <strong>IBus-native voice input method</strong> for Ubuntu.
-            Streaming Chinese and English recognition, optional local rewriting, and
-            local speech output — all on your machine. No cloud, no account, no telemetry.
+            Press <kbd>Super+Alt+R</kbd>, keep talking, and each pause commits a
+            sentence. Streaming Chinese and English recognition, optional local
+            rewriting, and local speech output — all on your machine. No cloud, no
+            account, no telemetry.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
+            <a class="btn btn-primary" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.1.0">
               <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-              Download v1.0.1
+              Download v1.1.0
             </a>
             <a class="btn btn-ghost" href="https://github.com/bilidoger-nicetomeetyou/wrone">
               <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
               View on GitHub
             </a>
           </div>
+          <p class="release-note">
+            <strong>New in 1.1.0:</strong> continuous dictation starts and stops
+            with <kbd>Super+Alt+R</kbd>. Focusing a field alone no longer opens the
+            microphone.
+          </p>
           <ul class="hero-meta">
             <li><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg> Signed .deb</li>
             <li>12 MB installer</li>
@@ -146,23 +153,23 @@
           <div class="dictation" aria-hidden="true">
             <div class="dictation-top">
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-              <span class="dictation-title">Notes — focused input</span>
+              <span class="dictation-title">Notes — continuous dictation</span>
             </div>
             <div class="dictation-body">
-              <span class="dictation-state"><span class="pulse"></span> Listening</span>
+              <span class="dictation-state"><span class="pulse"></span> Listening · continuous</span>
               <p class="dictation-text">Let’s ship the offline build today.<span class="caret"></span></p>
               <div class="wave">
                 <span></span><span></span><span></span><span></span><span></span><span></span>
                 <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
               </div>
               <div class="dictation-meta">
-                <span>IBus commit</span>
+                <span>Super+Alt+R</span>
                 <span>Chinese + English</span>
                 <span>on-device</span>
               </div>
             </div>
           </div>
-          <p class="illustration-note">Illustration: focus-triggered dictation through IBus.</p>
+          <p class="illustration-note">Illustration: hotkey-triggered continuous dictation through IBus.</p>
         </div>
       </div>
     </section>
@@ -195,14 +202,15 @@
           <h2>Dictation that behaves like an input method.</h2>
           <p class="section-lead">
             Most dictation tools paste text into whichever window has focus. Wrone is an
-            IBus engine, so text is committed through the same path as your keyboard.
+            IBus engine, so text is committed through the same path as your keyboard —
+            and continuous dictation starts only when you press the hotkey.
           </p>
         </div>
         <div class="cards">
           <article class="card">
-            <div class="card-icon"><svg aria-hidden="true"><use href="#i-terminal"/></svg></div>
-            <h3>No clipboard detour</h3>
-            <p>Wrone commits text through IBus directly. No clipboard paste, no uinput device, and no synthetic keystrokes.</p>
+            <div class="card-icon"><svg aria-hidden="true"><use href="#i-keyboard"/></svg></div>
+            <h3>Hotkey, not focus</h3>
+            <p>Press <kbd>Super+Alt+R</kbd> to start and stop. Text is committed through IBus directly — no clipboard paste, no uinput device, no synthetic keystrokes. Terminals are excluded.</p>
           </article>
           <article class="card">
             <div class="card-icon"><svg aria-hidden="true"><use href="#i-globe"/></svg></div>
@@ -235,7 +243,7 @@
             <ol class="steps">
               <li>
                 <h3>Get the tagged source and the signed package</h3>
-                <p>Download both from the v1.0.1 release line. Verification is optional but documented below.</p>
+                <p>Download both from the v1.1.0 release line. Verification is optional but documented below.</p>
               </li>
               <li>
                 <h3>Install into your home directory</h3>
@@ -260,7 +268,7 @@
                 <p>Import the published project key, check the fingerprint, then verify the checksums and detached signature.</p>
                 <pre><code><span class="c"># import the release key and check the pinned fingerprint</span>
 BASE=https://github.com/bilidoger-nicetomeetyou/wrone
-TAG=v1.0.1
+TAG=v1.1.0
 
 curl -L -O $BASE/releases/download/$TAG/wrone-release-key.asc
 gpg --import wrone-release-key.asc
@@ -280,11 +288,11 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
             <details class="details">
               <summary>After install: first dictation</summary>
               <div class="details-body">
-                <p>Start the user services, then add <strong>Wrone</strong> as an IBus input source in GNOME Settings. Select it, focus any editable field, and speak. Pause to commit; press <code>Esc</code> to cancel.</p>
+                <p>Start the user services, then add <strong>Wrone</strong> as an IBus input source in GNOME Settings. Open an allowlisted app such as GNOME Text Editor or LibreOffice Writer, focus a text field, and press <kbd>Super+Alt+R</kbd>. Speak; each pause commits a sentence. Press the hotkey again to stop and close the microphone.</p>
                 <pre><code>systemctl --user start wrone-daemon.service wrone-tray.service
 ~/.local/bin/wrone doctor
 ibus engine wrone   <span class="c"># optional: switch from a terminal</span></code></pre>
-                <p>Password, PIN, and terminal input contexts are excluded by default. The exclusion depends on the application reporting its input purpose.</p>
+                <p>Terminals, password fields, and PIN fields are excluded. Only apps in <code>ime.continuous_apps</code> can start a session; the default list is GNOME Text Editor, LibreOffice Writer, and Thunderbird. Change it in <code>~/.config/wrone/config.toml</code>.</p>
               </div>
             </details>
           </div>
@@ -295,8 +303,8 @@ ibus engine wrone   <span class="c"># optional: switch from a terminal</span></c
               <span>bash — install</span>
             </div>
             <pre><code><span class="c"># 1) tagged source + signed package</span>
-TAG=v1.0.1
-VER=1.0.1
+TAG=v1.1.0
+VER=1.1.0
 BASE=https://github.com/bilidoger-nicetomeetyou/wrone
 
 curl -L -o wrone-$VER.tar.gz $BASE/archive/refs/tags/$TAG.tar.gz
@@ -366,7 +374,7 @@ systemctl --user start wrone-daemon.service wrone-tray.service</code></pre>
           <p class="section-kicker">Before you install</p>
           <h2>The honest limits.</h2>
           <p class="section-lead">
-            Wrone 1.0.1 is a stable release with a deliberately narrow platform target.
+            Wrone 1.1.0 is a stable release with a deliberately narrow platform target.
             These are the limits we know about, written down before you download.
           </p>
         </div>
@@ -386,6 +394,10 @@ systemctl --user start wrone-daemon.service wrone-tray.service</code></pre>
           <div class="limit">
             <dt>IBus has a residual race</dt>
             <dd>The engine checks the focused context before committing, but stock IBus has no atomic per-context commit. The residual is bounded and disclosed — not zero.</dd>
+          </div>
+          <div class="limit">
+            <dt>Hotkey plus an allowlist</dt>
+            <dd>Continuous dictation only starts in allowlisted apps. Terminals are permanently excluded, and app detection on GNOME Wayland needs AT-SPI. Unknown apps fail closed.</dd>
           </div>
           <div class="limit">
             <dt>No arbitrary selection read-back</dt>
@@ -414,8 +426,8 @@ systemctl --user start wrone-daemon.service wrone-tray.service</code></pre>
             <strong>GitHub repository <span aria-hidden="true">↗</span></strong>
             <span>Source, issues, and discussions</span>
           </a>
-          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.0.1">
-            <strong>v1.0.1 release <span aria-hidden="true">↗</span></strong>
+          <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.1.0">
+            <strong>v1.1.0 release <span aria-hidden="true">↗</span></strong>
             <span>Signed .deb, SBOM, provenance</span>
           </a>
           <a class="open-link" href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/RELEASE-NOTES.md">
