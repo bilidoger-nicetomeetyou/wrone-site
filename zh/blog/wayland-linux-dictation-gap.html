@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayland 之后的 Linux 听写空档 — Wrone</title>
+  <meta name="description" content="Wayland 把输入交给合成器统一管理。从技术角度看为什么 Linux 听写不能依赖 X11 时代的全局钩子、IBus 如何提供安全的提交路径，以及 Wrone 为什么选择 IBus 浮窗而不是全局快捷键。">
+  <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/blog/wayland-linux-dictation-gap.html">
+  <link rel="alternate" hreflang="en" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/blog/wayland-linux-dictation-gap.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/blog/wayland-linux-dictation-gap.html">
+  <link rel="alternate" hreflang="x-default" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/blog/wayland-linux-dictation-gap.html">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/styles.css">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Wrone">
+  <meta property="og:title" content="Wayland 之后的 Linux 听写空档">
+  <meta property="og:description" content="为什么 Wayland 听写必须接入输入法层，以及 Wrone 为什么选择 IBus 浮窗而不是全局快捷键。">
+  <meta property="og:url" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/blog/wayland-linux-dictation-gap.html">
+  <meta property="og:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Wrone — Ubuntu 离线语音输入法。IBus 原生，中英双语，无云服务。">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Wayland 之后的 Linux 听写空档">
+  <meta name="twitter:description" content="为什么 Wayland 听写必须接入输入法层，以及 Wrone 为什么选择 IBus 浮窗而不是全局快捷键。">
+  <meta name="twitter:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="../../" aria-label="Wrone 首页">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="currentColor" opacity=".12"/>
+          <g fill="currentColor">
+            <rect x="9" y="26" width="4" height="12" rx="2"/>
+            <rect x="16" y="20" width="4" height="24" rx="2"/>
+            <rect x="23" y="14" width="4" height="36" rx="2"/>
+            <rect x="30" y="10" width="4" height="44" rx="2"/>
+            <rect x="37" y="14" width="4" height="36" rx="2"/>
+            <rect x="44" y="20" width="4" height="24" rx="2"/>
+            <rect x="51" y="26" width="4" height="12" rx="2"/>
+          </g>
+        </svg>
+        Wrone
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="../../#why">为什么</a>
+        <a href="../../#install">安装</a>
+        <a href="../../#privacy">隐私</a>
+        <a href="../../#limits">限制</a>
+      </nav>
+      <a class="lang-switch" href="../../blog/wayland-linux-dictation-gap.html" hreflang="en" lang="en">English</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.2.0">
+        下载 <span class="btn-version">v1.2.0</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" class="article-page">
+    <article class="wrap article">
+      <p class="article-meta">工程笔记 · 2026-12-16 · Wrone contributors</p>
+      <h1>Wayland 之后的 Linux 听写空档</h1>
+      <p class="lede">
+        Wayland 通过把输入交给合成器统一管理，让 Linux 桌面的安全边界更清晰。听写恰好站在
+        这条边界上：它需要一个触发方式、一个获得焦点的文本框，以及把文字安全放进去的权限。
+        本文记录 Wrone 为什么最终成为 IBus 输入法并使用“点击优先”的浮窗，而不是全局快捷键。
+      </p>
+
+      <h2>Wayland 实际改变了什么</h2>
+      <p>
+        在 X11 上，桌面工具往往可以用几个“天生全局”的原语拼出听写：抓一个组合键、合成一次粘贴
+        按键，或者把文字直接交给另一个获得焦点的窗口。这些做法很方便，但也意味着一个客户端可以
+        观察或生成另一个客户端的输入，而缺少清晰的逐动作同意边界。
+      </p>
+      <p>
+        Wayland 改变的是信任模型，而不只是换了一套 API。客户端彼此隔离，输入经由合成器路由，
+        普通客户端拿不到 X11 那种跨应用抓键或合成输入的通道。全局快捷键同样被中介化：桌面可以
+        提供 XDG <code>GlobalShortcuts</code> portal，但绑定属于桌面，由用户确认，具体行为取决于
+        合成器。
+      </p>
+      <p>
+        这是好的安全属性，同时也拆掉了许多听写流程默默依赖的捷径。结果是一个很容易描述、却很难
+        绕过去的空档：
+      </p>
+      <ul>
+        <li><strong>触发：</strong>用户如何从任意应用开始收音？</li>
+        <li><strong>上下文：</strong>当前焦点在哪个文本字段，是否适合把语音录进去？</li>
+        <li><strong>提交：</strong>识别出的文字如何进入该字段，而不抢焦点、不破坏输入状态？</li>
+      </ul>
+      <p>
+        每个答案都有代价。剪贴板加合成粘贴需要普通客户端拿不到的合成输入机制，还会覆盖用户
+        剪贴板。虚拟输入设备需要设备权限，并且在所有应用看来都像键盘。合成器扩展只在某个桌面
+        shell 内有效，还会扩大维护面与信任面。这些都不是可移植的默认方案。
+      </p>
+
+      <h2>为什么 Wrone 选择输入法层</h2>
+      <p>
+        本来就有一个组件的职责是把输入变成焦点上下文里的文字：输入法框架。Wrone 选择 IBus 作为
+        唯一的文本提交路径。句子识别过程中，引擎维护应用真正的 preedit 状态；最终结果再通过
+        IBus 提交。它不使用剪贴板、<code>ydotool</code>、<code>uinput</code> 或合成器扩展往
+        别的应用里写文字。
+      </p>
+      <p>
+        这个选择贯穿整个实现。IBus 引擎用纯 Rust 的 <code>zbus</code> 实现，不链接
+        <code>libdbus-1</code> 开发头文件；D-Bus 回调只负责把协议事件转发给本地 daemon。daemon
+        负责音频采集、识别、可选改写和提交簿记，引擎只做协议转换。保持这条分界很重要，因为输入法
+        回调不能被推理阻塞，也不该再维护第二套状态机。
+      </p>
+      <p>
+        IBus 还提供了听写需要的上下文信号：<code>FocusIn</code>、<code>FocusOut</code>、
+        <code>Enable</code>、<code>Disable</code>、<code>Reset</code>，以及输入字段的
+        <code>ContentType</code>（purpose 与 hints）。文本框可以被标记为密码、PIN、终端、
+        私有或隐藏文本，这让 Wrone 能在打开麦克风之前排除敏感上下文。
+      </p>
+      <p>
+        代价同样真实。只有用户把 Wrone 添加为 IBus 输入源并选中它，Wrone 才能工作；它无法在
+        不经过 IBus 的纯文本 TTY 中输入。原生 IBus 还有一些引擎必须处理的细节：在全局引擎模式
+        下，一个引擎代理会在上下文之间移动，焦点事件需要通过 <code>FocusInId</code> 取得上下文
+        身份；daemon 对 <code>ContentType</code> 的缓存方式也要求引擎按上下文保存状态。客户端
+        还可能根本不上报 <code>ContentType</code>；这时引擎无法可靠识别密码框。Wrone 把它当作
+        已知边界写清楚，而不是假装不存在。
+      </p>
+
+      <h2>全局快捷键的弯路</h2>
+      <p>
+        最初的设计想通过 XDG <code>GlobalShortcuts</code> portal 保留熟悉的全局快捷键体验：
+        daemon 注册一个开关绑定，触发后调用 <code>SetGlobalEngine(&quot;wrone&quot;)</code>，
+        轮询 <code>GetGlobalEngine</code> 确认引擎已经真正激活，然后才开始采集。如果确认超时，
+        就失败关闭，而不是把文字录到错误的地方。
+      </p>
+      <p>
+        在本机 GNOME Wayland 验收中，通过 portal 注册的快捷键与桌面已有快捷键冲突，导致用户原有
+        的系统按键失效。Wrone 的 portal 路线就此结束。下一版改为输入框聚焦触发，但真实使用暴露了
+        相反的问题：文本框一获得焦点就录音不可预测，麦克风打开时间比预期更长，在终端附近尤其
+        危险。后续版本加入了显式连续模式、应用白名单，以及只在 Wrone 是当前 IBus 引擎时由输入法
+        引擎处理的快捷键。
+      </p>
+      <p>
+        1.2.0 连这个快捷键也移除了。三次迭代得到的结论是：触发方式是安全决策，不只是便利功能。
+        一个能唤醒麦克风的全局快捷键，会改变整个桌面所有应用的同意模型。
+      </p>
+
+      <h2>为什么浮窗是 IBus 候选框</h2>
+      <p>
+        下一个自然的想法是做一个悬浮在其他窗口以上的小 GTK 浮窗。在 GNOME Wayland 上这会立刻
+        出问题：点击独立浮窗会让它获得焦点，IBus 随即给应用发送 <code>FocusOut</code>，引擎因为
+        原文本上下文已经离开而取消会话。独立浮窗还需要 GNOME Shell 不向普通客户端开放的
+        layer-shell 协议，或者需要 Wrone 刻意避免的 shell 扩展。
+      </p>
+      <p>
+        所以 Wrone 的浮窗不是新的顶层窗口，而是引擎通过 IBus lookup table 交给 GNOME Shell 渲染的
+        候选框。当 Wrone 是当前输入源且某个输入上下文获得焦点时，浮窗显示两行：
+      </p>
+      <pre><code>[ ▶ 开始听写 ]   ← 选中、较宽、高亮
+[ ☐ 连续     ]   ← 较小的复选框行</code></pre>
+      <p>
+        点击通过 <code>CandidateClicked</code> 信号送回引擎。Wrone 只接受没有修饰键的标准左键点击；
+        中键、侧键、宏键，以及启动或停止未完成时的重复点击都会被忽略。点击还要通过当前 IBus 名称
+        所有者与焦点 epoch 校验，迟到的点击不能在新上下文里启动会话。状态文字如“正在启动麦克风…”
+        “听写中…”“正在收尾…”通过辅助文本显示，而不是写进应用内容。
+      </p>
+      <p>
+        这个方案有明显的限制。GNOME Shell 对所有候选使用统一字号，所以“开始”这一行只能靠宽度、
+        选中高亮和较长文案形成强调，不能单独放大字号。浮窗只在 Wrone 是当前 IBus 输入法时出现；
+        它是合成器渲染的输入界面，不是任意形状的控件。另一条路——桌面专属 shell 扩展——意味着大得
+        多的集成与信任承诺。
+      </p>
+
+      <h2>点击同意，上下文保护</h2>
+      <p>
+        有了浮窗之后，麦克风在用户点击前一直关闭。这里没有聚焦自动录音，也没有全局快捷键。单句
+        听写在任何文本框都可以从浮窗开始，所以它在终端和白名单之外的应用里也能用。
+      </p>
+      <p>
+        连续听写会让麦克风跨句子保持打开，因此规则更严格：它要求当前焦点应用匹配白名单；终端永久
+        排除；密码、PIN、私有和隐藏文本字段永远不允许连续听写。焦点、前台应用或字段内容类型发生
+        变化时，连续会话立即取消；复选框在每次聚焦、Reset、停止或错误后都重置为关闭，新上下文不会
+        意外继承一个打开的麦克风。
+      </p>
+      <p>
+        敏感字段仍支持单句听写，但走 raw 路径：不显示实时预编辑、不经过本地改写、不写转写历史，
+        只提交最终识别原文。应用身份优先取自 IBus 客户端；在 GNOME Wayland 下，Wayland 文本输入
+        统一上报 <code>gnome-shell</code>，Wrone 通过 AT-SPI 观察前台应用根名称。观察器只读取
+        应用名称和活动状态，不读取文本、输入值或选区；身份未知或不唯一时，连续模式失败关闭。
+      </p>
+
+      <h2>本地优先是另一条边界</h2>
+      <p>
+        修正输入路径并不会让云端听写变私密，所以 Wrone 把 IBus 架构与端侧推理配对：用
+        sherpa-onnx 做中英流式识别，用 llama.cpp 做可选本地改写，用 Kokoro 做本地语音输出。
+        音频、转写、提示词和合成语音都留在用户自己的本地存储里。Wrone 自身发起的唯一出站网络操作
+        是显式的模型下载；没有账号、没有遥测、没有云端回退。完整的数据与删除说明见
+        <a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/PRIVACY.md">PRIVACY.md</a>。
+      </p>
+
+      <h2>空档是设计约束，不是缺一个小技巧</h2>
+      <p>
+        人们很容易期待 Wayland 某个 API 能把旧的全局听写模式原样恢复。并不存在这样一个 API，因为
+        安全模型本来就是围绕输入中介和显式用户操作构建的。听写必须接入已经拥有输入权的那一层——
+        在 Wrone 这里是 IBus——或者请求一个深得多、与桌面绑定的集成。
+      </p>
+      <p>
+        剩下的限制属于设计本身，而不是小字免责声明。Wrone 1.2.0 的验收环境是 Ubuntu 26.04 LTS、
+        GNOME 50 Wayland 与 IBus 1.5.34+；它要求把 Wrone 选为输入源；候选框样式受 IBus 暴露的
+        能力限制；原生 IBus 还存在一个有界的提交残余竞态，引擎尽量缩小它，但不宣称为零。LibreOffice、
+        Thunderbird 与托盘图标渲染在 1.2.0 验收中如实披露为未覆盖。项目宁愿把这些边界写清楚，
+        也不假装听写对平台是隐形的。
+      </p>
+      <p>
+        这个结果比“万能后台钩子”窄，但它清楚说明文字从哪里来、送到哪个应用、麦克风何时打开。
+        在 Wayland 上，这才是听写工具应有的形状。
+      </p>
+
+      <hr>
+      <h2>延伸阅读</h2>
+      <ul>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-001-ibus-commit-path.md">ADR-001：IBus 提交路径</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-002-global-shortcut-portal.md">ADR-002：全局快捷键 portal</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-013-focus-triggered-dictation.md">ADR-013：聚焦触发听写</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-020-continuous-shortcut-and-app-allowlist.md">ADR-020：连续模式与应用白名单</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-021-floating-dictation-bar.md">ADR-021：IBus 浮窗听写</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/PROJECT-000/03-security.md">安全模型</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/RELEASE-NOTES.md">Wrone 1.2.0 发布说明</a></li>
+      </ul>
+
+      <p class="article-back">
+        <a href="../../">← 返回 Wrone</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/bilidoger-nicetomeetyou/wrone">GitHub 源码 ↗</a>
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="../../" aria-label="Wrone 首页">
+            <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="15" fill="currentColor" opacity=".12"/>
+              <g fill="currentColor">
+                <rect x="9" y="26" width="4" height="12" rx="2"/>
+                <rect x="16" y="20" width="4" height="24" rx="2"/>
+                <rect x="23" y="14" width="4" height="36" rx="2"/>
+                <rect x="30" y="10" width="4" height="44" rx="2"/>
+                <rect x="37" y="14" width="4" height="36" rx="2"/>
+                <rect x="44" y="20" width="4" height="24" rx="2"/>
+                <rect x="51" y="26" width="4" height="12" rx="2"/>
+              </g>
+            </svg>
+            Wrone
+          </a>
+          <p>Ubuntu 离线语音输入法。独立开源项目，与 Canonical 无关。</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="../../">首页</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone">GitHub</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/README.md">文档</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/PRIVACY.md">隐私</a></li>
+          <li><a href="../../blog/wayland-linux-dictation-gap.html" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p>Wrone 以 MIT OR Apache-2.0 许可发布。本页不设置 Cookie，不加载第三方脚本。</p>
+        <p>© 2026 Wrone contributors。</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

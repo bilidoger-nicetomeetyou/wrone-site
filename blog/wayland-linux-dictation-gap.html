@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Linux dictation gap after Wayland — Wrone</title>
+  <meta name="description" content="Wayland made input compositor-mediated. A technical look at why Linux dictation cannot rely on X11-style global hooks, how IBus provides a safe commit path, and why Wrone uses an IBus floating bar instead of a global hotkey.">
+  <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/blog/wayland-linux-dictation-gap.html">
+  <link rel="alternate" hreflang="en" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/blog/wayland-linux-dictation-gap.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/zh/blog/wayland-linux-dictation-gap.html">
+  <link rel="alternate" hreflang="x-default" href="https://bilidoger-nicetomeetyou.github.io/wrone-site/blog/wayland-linux-dictation-gap.html">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Wrone">
+  <meta property="og:title" content="The Linux dictation gap after Wayland">
+  <meta property="og:description" content="Why Wayland dictation has to integrate with the input-method layer, and why Wrone chose an IBus floating bar instead of a global hotkey.">
+  <meta property="og:url" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/blog/wayland-linux-dictation-gap.html">
+  <meta property="og:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Wrone — offline voice input for Ubuntu. IBus-native, Chinese and English, no cloud.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Linux dictation gap after Wayland">
+  <meta name="twitter:description" content="Why Wayland dictation has to integrate with the input-method layer, and why Wrone chose an IBus floating bar instead of a global hotkey.">
+  <meta name="twitter:image" content="https://bilidoger-nicetomeetyou.github.io/wrone-site/assets/og.png">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="../" aria-label="Wrone home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="currentColor" opacity=".12"/>
+          <g fill="currentColor">
+            <rect x="9" y="26" width="4" height="12" rx="2"/>
+            <rect x="16" y="20" width="4" height="24" rx="2"/>
+            <rect x="23" y="14" width="4" height="36" rx="2"/>
+            <rect x="30" y="10" width="4" height="44" rx="2"/>
+            <rect x="37" y="14" width="4" height="36" rx="2"/>
+            <rect x="44" y="20" width="4" height="24" rx="2"/>
+            <rect x="51" y="26" width="4" height="12" rx="2"/>
+          </g>
+        </svg>
+        Wrone
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../#why">Why Wrone</a>
+        <a href="../#install">Install</a>
+        <a href="../#privacy">Privacy</a>
+        <a href="../#limits">Limits</a>
+      </nav>
+      <a class="lang-switch" href="../zh/blog/wayland-linux-dictation-gap.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/bilidoger-nicetomeetyou/wrone/releases/tag/v1.2.0">
+        Download <span class="btn-version">v1.2.0</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" class="article-page">
+    <article class="wrap article">
+      <p class="article-meta">Engineering note · 2026-12-16 · Wrone contributors</p>
+      <h1>The Linux dictation gap after Wayland</h1>
+      <p class="lede">
+        Wayland made the Linux desktop more secure by putting input mediation in the
+        compositor. Dictation sits directly on that boundary: it needs a trigger, a
+        focused text field, and permission to put text there. This is the engineering
+        story of why Wrone became an IBus input method with a click-first bar instead
+        of a global hotkey.
+      </p>
+
+      <h2>What Wayland actually changed</h2>
+      <p>
+        On X11, a desktop utility could often assemble dictation from primitives that
+        were global by design: grab a key combination, synthesize a paste chord, or
+        hand text to another focused window. Those patterns were convenient, but they
+        also let one client observe or generate input for another client without a
+        clear per-action consent boundary.
+      </p>
+      <p>
+        Wayland changes the trust model rather than just swapping one API for another.
+        Clients are isolated from each other, input is routed through the compositor,
+        and an ordinary client does not get an X11-style cross-application key-grab or
+        synthetic-input channel. Global shortcuts are mediated too: a desktop may offer
+        the XDG <code>GlobalShortcuts</code> portal, but the binding belongs to the
+        desktop, the user confirms it, and behavior depends on the compositor.
+      </p>
+      <p>
+        That is a good security property. It also removes the shortcuts that many
+        dictation workflows quietly depended on. The result is a gap that is easy to
+        describe and hard to paper over:
+      </p>
+      <ul>
+        <li><strong>Trigger:</strong> how does the user start listening from any app?</li>
+        <li><strong>Context:</strong> which text field is focused, and is it safe to record into?</li>
+        <li><strong>Commit:</strong> how does recognized text land in that field without stealing focus or corrupting input?</li>
+      </ul>
+      <p>
+        Each answer has a cost. Clipboard plus a synthesized paste chord needs a
+        synthetic-input mechanism that Wayland does not expose to regular clients, and
+        it overwrites the user&rsquo;s clipboard. A virtual input device needs device
+        privileges and looks like a keyboard to every application. A compositor
+        extension works only inside one desktop shell and widens its maintenance and
+        trust surface. None of these is a portable default.
+      </p>
+
+      <h2>Why Wrone chose the input-method layer</h2>
+      <p>
+        There is already a component whose job is to turn input into text in the
+        focused context: the input method framework. Wrone chose IBus as its only text
+        commit path. The engine keeps the application&rsquo;s real preedit state while a
+        sentence is being recognized, then commits the final text through IBus. It does
+        not use the clipboard, <code>ydotool</code>, <code>uinput</code>, or a
+        compositor extension to write into other applications.
+      </p>
+      <p>
+        That choice is visible throughout the code. The IBus engine is implemented in
+        pure Rust with <code>zbus</code> instead of linking against
+        <code>libdbus-1</code> development headers, and its D-Bus callbacks only forward
+        protocol events to the local daemon. The daemon owns audio capture, recognition,
+        optional rewriting, and submission bookkeeping; the engine translates IBus
+        events. Keeping that split simple matters because an input-method callback must
+        not block on inference or run a second state machine.
+      </p>
+      <p>
+        IBus also gives the engine the context signals a dictation tool needs:
+        <code>FocusIn</code>, <code>FocusOut</code>, <code>Enable</code>,
+        <code>Disable</code>, <code>Reset</code>, and the input field&rsquo;s
+        <code>ContentType</code> (purpose and hints). A text field can be marked as
+        password, PIN, terminal, private, or hidden text. That lets Wrone exclude
+        sensitive contexts before opening the microphone.
+      </p>
+      <p>
+        The price is real. Wrone only works when the user has added Wrone as an IBus
+        input source and selected it. It cannot type into a bare TTY where IBus is not
+        involved. Stock IBus also has implementation details that an engine has to
+        respect: in global-engine mode one engine proxy moves between contexts, focus
+        events need the per-context identity from <code>FocusInId</code>, and the
+        daemon caches <code>ContentType</code> in ways that require per-context state.
+        Clients may not report <code>ContentType</code> at all; when they do not, the
+        engine cannot reliably recognize a password field. Wrone treats that as a known
+        boundary, not something to hand-wave.
+      </p>
+
+      <h2>The global-hotkey detour</h2>
+      <p>
+        The first design tried to keep a familiar global shortcut experience through
+        the XDG <code>GlobalShortcuts</code> portal. The daemon would register a toggle
+        binding, call <code>SetGlobalEngine(&quot;wrone&quot;)</code> when it fired, poll
+        <code>GetGlobalEngine</code> until the engine was actually active, and only then
+        start capture. If the confirmation did not arrive in time, it would fail closed
+        instead of recording into the wrong place.
+      </p>
+      <p>
+        In local GNOME Wayland acceptance, portal-registered shortcuts collided with
+        shortcuts already used by the desktop and broke the user&rsquo;s existing
+        system bindings. That was the end of the portal path for Wrone. The next
+        iteration moved to focus-triggered dictation, and real use exposed the opposite
+        problem: recording whenever a text field received focus was unpredictable, kept
+        the microphone open longer than intended, and was especially risky around
+        terminals. A later revision added an explicit continuous mode, an application
+        allowlist, and a hotkey handled inside the IBus engine while Wrone was the active
+        input method.
+      </p>
+      <p>
+        The 1.2.0 release removed that hotkey as well. The lesson from all three
+        iterations is that a trigger is a security decision, not just a convenience
+        feature. A global shortcut that can wake the microphone changes the consent
+        model for every application on the desktop.
+      </p>
+
+      <h2>Why the floating bar is an IBus candidate window</h2>
+      <p>
+        The natural next idea was a small GTK overlay that floats above other windows.
+        On GNOME Wayland that breaks immediately: clicking an independent overlay
+        window gives it focus, IBus sends <code>FocusOut</code> to the application, and
+        the engine cancels the session because the original text context is gone. The
+        overlay would also need a layer-shell protocol that GNOME Shell does not expose
+        to ordinary clients, or a shell extension that Wrone deliberately avoids.
+      </p>
+      <p>
+        So Wrone&rsquo;s floating bar is not a new top-level window. It is rendered by
+        GNOME Shell as the IBus candidate box, using the engine&rsquo;s lookup table.
+        When Wrone is the active input source and an input context is focused, the bar
+        shows two rows:
+      </p>
+      <pre><code>[ ▶ 开始听写 ]   ← selected, wider, accented
+[ ☐ 连续     ]   ← smaller checkbox row</code></pre>
+      <p>
+        Clicking a row arrives through the <code>CandidateClicked</code> signal. Wrone
+        accepts only a standard primary-button click with no modifiers; middle clicks,
+        side buttons, macro keys, and duplicate clicks during a pending start or stop
+        are ignored. The click is checked against the current IBus owner and focus
+        epoch, so a late click cannot start a session in a different context. Status
+        text such as &ldquo;starting microphone&hellip;&rdquo;, &ldquo;listening&hellip;&rdquo;,
+        or &ldquo;finishing&hellip;&rdquo; is shown with the auxiliary text rather than
+        typed into the application.
+      </p>
+      <p>
+        This approach has visible constraints. GNOME Shell gives every candidate a
+        uniform font size, so the start row is emphasized with width, selection
+        highlight, and longer text rather than a larger font. The bar appears only when
+        Wrone is the selected IBus input method. It is a compositor-rendered input UI,
+        not a free-form widget, and the alternative&mdash;a desktop-specific shell
+        extension&mdash;would be a much larger integration and trust commitment.
+      </p>
+
+      <h2>Consent by click, safety by context</h2>
+      <p>
+        With the bar in place, the microphone stays closed until the user clicks. There
+        is no focus-triggered recording and no global hotkey. Single-sentence dictation
+        starts from the bar in any text field, which is why it also works in terminals
+        and in applications outside the continuous-mode allowlist.
+      </p>
+      <p>
+        Continuous dictation keeps the microphone open across sentences, so it has
+        stricter rules. It requires the focused application to match the allowlist;
+        terminals are permanently excluded, and password, PIN, private, and hidden-text
+        fields never allow it. Continuous mode cancels immediately if focus, the
+        foreground application, or the field&rsquo;s content type changes. The checkbox
+        resets to off after every focus, reset, stop, or error, so a new context never
+        inherits an open microphone by accident.
+      </p>
+      <p>
+        Sensitive fields still support single-sentence dictation, but use a raw path:
+        no live preedit, no local rewriting, no transcript history, and only the final
+        recognition text is committed. Application identity comes from the IBus client
+        when available. On GNOME Wayland, where Wayland text inputs report
+        <code>gnome-shell</code>, Wrone observes the foreground application root name
+        through AT-SPI. That observer reads only the application name and active state,
+        never text, input values, or selections; if the identity is unknown or
+        ambiguous, continuous mode fails closed.
+      </p>
+
+      <h2>Local-first is a separate boundary</h2>
+      <p>
+        Fixing the input path does not make cloud dictation private, so Wrone pairs the
+        IBus architecture with on-device inference: streaming Chinese and English
+        recognition with sherpa-onnx, optional local rewriting with llama.cpp, and local
+        speech output with Kokoro. Audio, transcripts, prompts, and generated speech
+        stay in user-owned local storage. The only outbound network operation initiated
+        by Wrone is an explicit model download. There is no account, no telemetry, and
+        no cloud fallback; the full data and deletion details are in
+        <a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/PRIVACY.md">PRIVACY.md</a>.
+      </p>
+
+      <h2>The gap is a design constraint, not a missing trick</h2>
+      <p>
+        It is tempting to look for the one Wayland API that restores the old global
+        dictation model. There is no such single API, because the security model is
+        intentionally built around mediation and explicit user action. Dictation has to
+        meet the desktop at a layer that already owns input&mdash;in Wrone&rsquo;s case,
+        IBus&mdash;or ask for a much deeper, desktop-specific integration.
+      </p>
+      <p>
+        The remaining limits are part of the design rather than fine print. Wrone 1.2.0
+        is tested on Ubuntu 26.04 LTS with GNOME 50 Wayland and IBus 1.5.34+; it
+        requires Wrone to be selected as the input source; the candidate-box styling is
+        limited by what IBus exposes; and stock IBus has a bounded residual commit race
+        that the engine minimizes but does not claim to make zero. LibreOffice,
+        Thunderbird, and tray-icon rendering are disclosed as not yet covered by the
+        1.2.0 acceptance run. The project would rather state those boundaries plainly
+        than pretend dictation is invisible to the platform.
+      </p>
+      <p>
+        The result is narrower than a magic background hook, but it is honest about
+        where the text comes from, which application receives it, and when the
+        microphone is open. On Wayland, that is the right shape for a dictation tool.
+      </p>
+
+      <hr>
+      <h2>Further reading</h2>
+      <ul>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-001-ibus-commit-path.md">ADR-001: IBus commit path</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-002-global-shortcut-portal.md">ADR-002: Global shortcut portal</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-013-focus-triggered-dictation.md">ADR-013: Focus-triggered dictation</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-020-continuous-shortcut-and-app-allowlist.md">ADR-020: Continuous mode and app allowlist</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/adr/ADR-021-floating-dictation-bar.md">ADR-021: Floating dictation bar</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/framework/docs/PROJECT-000/03-security.md">Security model</a></li>
+        <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/RELEASE-NOTES.md">Wrone 1.2.0 release notes</a></li>
+      </ul>
+
+      <p class="article-back">
+        <a href="../">← Back to Wrone</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/bilidoger-nicetomeetyou/wrone">Source on GitHub ↗</a>
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="../" aria-label="Wrone home">
+            <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="15" fill="currentColor" opacity=".12"/>
+              <g fill="currentColor">
+                <rect x="9" y="26" width="4" height="12" rx="2"/>
+                <rect x="16" y="20" width="4" height="24" rx="2"/>
+                <rect x="23" y="14" width="4" height="36" rx="2"/>
+                <rect x="30" y="10" width="4" height="44" rx="2"/>
+                <rect x="37" y="14" width="4" height="36" rx="2"/>
+                <rect x="44" y="20" width="4" height="24" rx="2"/>
+                <rect x="51" y="26" width="4" height="12" rx="2"/>
+              </g>
+            </svg>
+            Wrone
+          </a>
+          <p>Offline voice input for Ubuntu. Independent open-source project; not affiliated with Canonical.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="../">Home</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone">GitHub</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/README.md">Documentation</a></li>
+          <li><a href="https://github.com/bilidoger-nicetomeetyou/wrone/blob/main/PRIVACY.md">Privacy</a></li>
+          <li><a href="../zh/blog/wayland-linux-dictation-gap.html" hreflang="zh-CN" lang="zh-CN">中文</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p>Wrone is licensed MIT OR Apache-2.0. This page sets no cookies and loads no third-party scripts.</p>
+        <p>© 2026 Wrone contributors.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
